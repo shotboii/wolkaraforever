@@ -34,6 +34,15 @@ jobs:
       - name: Verify the .ipa
         run: wolkaraforever/tools/verify_ipa.sh "$IPA"
 
+      - name: Normalize IPA structure
+        run: |
+          mkdir -p fix_ipa/Payload
+          unzip -q "$IPA" -d extracted_ipa
+          APP_PATH=$(find extracted_ipa -name "*.app" -maxdepth 4 | head -n 1)
+          cp -R "$APP_PATH" fix_ipa/Payload/
+          rm -f "$IPA"
+          cd fix_ipa && zip -qry "../$IPA" Payload
+
       - name: Upload .ipa artifact
         uses: actions/upload-artifact@v4
         with:
